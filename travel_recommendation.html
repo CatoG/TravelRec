@@ -1,0 +1,586 @@
+<html>
+<head>
+    <title>Travel Recommendation</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+        :root {
+            --bg-deep: #061a22;
+            --bg-nav-start: rgba(7, 26, 34, 0.9);
+            --bg-nav-end: rgba(22, 40, 49, 0.82);
+            --text-main: #f4f8fb;
+            --text-soft: rgba(244, 248, 251, 0.86);
+            --teal: #0f8e92;
+            --teal-strong: #0a7b7f;
+            --surface-glass: rgba(10, 35, 45, 0.4);
+            --surface-light: rgba(245, 249, 250, 0.96);
+            --ring: rgba(124, 218, 224, 0.38);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            color: var(--text-main);
+            min-height: 100vh;
+            background-color: var(--bg-deep);
+            background-image:
+                linear-gradient(160deg, rgba(4, 44, 54, 0.72) 0%, rgba(7, 78, 90, 0.48) 50%, rgba(4, 38, 48, 0.70) 100%),
+                url('https://images.unsplash.com/photo-1546436836-07a91091f160?auto=format&fit=crop&w=2400&q=85');
+            background-size: cover;
+            background-position: center top;
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 15% 15%, rgba(38, 164, 173, 0.18), transparent 35%), radial-gradient(circle at 85% 10%, rgba(76, 123, 146, 0.2), transparent 34%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .navbar {
+            width: 100%;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            padding: 12px 22px;
+            background: linear-gradient(90deg, var(--bg-nav-start) 0%, var(--bg-nav-end) 100%);
+            border-bottom: 1px solid rgba(178, 224, 228, 0.17);
+            backdrop-filter: blur(12px);
+        }
+
+        .nav-inner {
+            max-width: 1320px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 28px;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .brand-name {
+            font-size: clamp(1.8rem, 2.6vw, 2.2rem);
+            font-style: italic;
+            font-weight: 600;
+            line-height: 1;
+            letter-spacing: 0.2px;
+            font-family: Georgia, "Times New Roman", serif;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(22px, 3vw, 42px);
+        }
+
+        .nav-links a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: clamp(1rem, 1.35vw, 1.4rem);
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            transition: color 0.2s ease, opacity 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            color: #c6f3f5;
+        }
+
+        .search-wrap {
+            background: var(--surface-light);
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 8px 6px 16px;
+            width: min(100%, 495px);
+            justify-content: flex-end;
+            border: 1px solid rgba(15, 142, 146, 0.12);
+            box-shadow: 0 8px 26px rgba(1, 14, 21, 0.2);
+        }
+
+        .search-wrap input {
+            border: none;
+            outline: none;
+            background: transparent;
+            width: 100%;
+            min-width: 160px;
+            font-size: 1.05rem;
+            color: #0a6f74;
+        }
+
+        .search-wrap input::placeholder {
+            color: #177a81;
+        }
+
+        .search-icon {
+            display: flex;
+            align-items: center;
+            margin-right: 2px;
+        }
+
+        .nav-btn {
+            border: none;
+            background: var(--teal);
+            color: #f7fbfc;
+            border-radius: 10px;
+            padding: 10px 18px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background: var(--teal-strong);
+            transform: translateY(-1px);
+        }
+
+        .hero {
+            min-height: calc(100vh - 98px);
+            display: flex;
+            align-items: center;
+            padding: clamp(42px, 8vh, 96px) 0 56px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-grid {
+            width: 100%;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 0 clamp(16px, 3vw, 34px);
+            display: grid;
+            grid-template-columns: 64px minmax(0, 760px);
+            gap: clamp(20px, 3.3vw, 44px);
+            align-items: center;
+        }
+
+        .social-rail {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .social-line {
+            width: 2px;
+            height: 180px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.95), rgba(196, 243, 245, 0.4));
+            margin-bottom: 6px;
+        }
+
+        .social-icon {
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+            text-decoration: none;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(201, 234, 239, 0.22);
+            backdrop-filter: blur(6px);
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .social-icon:hover {
+            transform: translateX(2px);
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        .hero-content {
+            max-width: 760px;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(18px, 3vh, 30px);
+        }
+
+        .hero-title {
+            font-size: clamp(3rem, 7.4vw, 6.3rem);
+            line-height: 0.9;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-shadow: 0 16px 28px rgba(0, 0, 0, 0.25);
+        }
+
+        .hero-description {
+            width: min(100%, 490px);
+            background: var(--surface-glass);
+            border: 1px solid rgba(201, 234, 239, 0.22);
+            backdrop-filter: blur(5px);
+            padding: 24px 22px;
+            border-radius: 14px;
+            font-size: clamp(1.25rem, 2.35vw, 1.8rem);
+            line-height: 1.45;
+            color: var(--text-soft);
+            box-shadow: 0 16px 28px rgba(0, 0, 0, 0.22);
+        }
+
+        .book-btn {
+            width: fit-content;
+            border: none;
+            background: linear-gradient(135deg, #0f8e92 0%, #0b777d 100%);
+            color: #ffffff;
+            border-radius: 10px;
+            padding: 14px 28px;
+            font-size: 1.05rem;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(6, 35, 42, 0.35);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .book-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 30px rgba(6, 35, 42, 0.42);
+        }
+
+        main {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.97), #ffffff);
+            color: #111827;
+            padding: 52px 30px 46px;
+            position: relative;
+            z-index: 1;
+            border-top: 1px solid rgba(165, 213, 221, 0.4);
+        }
+
+        section {
+            max-width: 1000px;
+            margin: 0 auto 28px;
+        }
+
+        h2 {
+            font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-size: 1.05rem;
+            line-height: 1.65;
+        }
+
+        @media (max-width: 1100px) {
+            .navbar {
+                padding: 12px 14px;
+            }
+
+            .nav-inner {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .nav-links {
+                justify-content: flex-start;
+            }
+
+            .search-wrap {
+                width: 100%;
+            }
+
+            .hero-grid {
+                grid-template-columns: 1fr;
+                gap: 22px;
+            }
+
+            .social-rail {
+                flex-direction: row;
+                justify-content: flex-start;
+            }
+
+            .social-line {
+                width: 90px;
+                height: 2px;
+                margin-bottom: 0;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .brand-name {
+                font-size: 1.7rem;
+            }
+
+            .nav-links {
+                gap: 18px;
+                flex-wrap: wrap;
+            }
+
+            .hero-title {
+                letter-spacing: 0.2px;
+            }
+
+            .hero-description {
+                padding: 18px;
+            }
+
+            .nav-btn {
+                padding: 9px 14px;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* ── Results Panel (fixed right overlay) ──────────────────── */
+        #results-panel {
+            display: none;
+            position: fixed;
+            top: var(--nav-h, 62px);
+            right: 0;
+            width: min(580px, 50vw);
+            height: calc(100vh - var(--nav-h, 62px));
+            overflow-y: auto;
+            overflow-x: hidden;
+            z-index: 15;
+            background: rgba(4, 26, 34, 0.82);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-left: 1px solid rgba(178, 224, 228, 0.16);
+            padding: 28px 22px 48px;
+            box-shadow: -10px 0 40px rgba(0,0,0,0.45);
+            scroll-behavior: smooth;
+        }
+
+        #results-panel.visible {
+            display: block;
+        }
+
+        @media (max-width: 860px) {
+            #results-panel {
+                width: 100vw;
+                top: var(--nav-h, 62px);
+                bottom: 0;
+                height: calc(100vh - var(--nav-h, 62px));
+                border-left: none;
+                border-top: 1px solid rgba(178,224,228,0.16);
+            }
+        }
+
+        .results-heading {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            border-bottom: 1px solid rgba(178,224,228,0.12);
+            padding-bottom: 14px;
+        }
+
+        .results-count {
+            font-size: 0.8rem;
+            font-weight: 500;
+            background: rgba(15,142,146,0.25);
+            border: 1px solid rgba(15,142,146,0.4);
+            color: #9ef3f6;
+            border-radius: 999px;
+            padding: 2px 10px;
+        }
+
+        .local-time-banner {
+            width: 100%;
+            background: linear-gradient(90deg, #0a7b7f 0%, #0f8e92 100%);
+            color: #ffffff;
+            font-size: 0.92rem;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            padding: 11px 16px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 16px rgba(4, 30, 38, 0.35);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .results-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .result-card {
+            background: rgba(8, 30, 40, 0.65);
+            border: 1px solid rgba(178, 224, 228, 0.18);
+            border-radius: 16px;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            box-shadow: 0 8px 28px rgba(0,0,0,0.3);
+        }
+
+        .result-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 42px rgba(0,0,0,0.42);
+        }
+
+        .card-img-wrap {
+            width: 100%;
+            height: 180px;
+            overflow: hidden;
+        }
+
+        .card-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .result-card:hover .card-img-wrap img {
+            transform: scale(1.04);
+        }
+
+        .card-body {
+            padding: 14px 16px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.2;
+        }
+
+        .card-time {
+            font-size: 0.85rem;
+            color: rgba(200, 238, 242, 0.78);
+            display: flex;
+            align-items: center;
+        }
+
+        .card-desc {
+            font-size: 0.93rem;
+            line-height: 1.55;
+            color: rgba(220, 238, 243, 0.82);
+        }
+
+        .card-visit {
+            display: inline-block;
+            margin-top: 6px;
+            align-self: flex-start;
+            background: linear-gradient(135deg, #0f8e92 0%, #0b777d 100%);
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 8px;
+            padding: 9px 18px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 6px 18px rgba(4,30,38,0.3);
+        }
+
+        .card-visit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(4,30,38,0.42);
+        }
+
+        .no-results {
+            color: rgba(200, 238, 242, 0.82);
+            font-size: 1.1rem;
+            background: rgba(10, 35, 45, 0.5);
+            border: 1px solid rgba(178,224,228,0.2);
+            border-radius: 12px;
+            padding: 22px 24px;
+            backdrop-filter: blur(8px);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-inner">
+            <a href="#home" class="brand">
+                <svg width="50" height="50" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M59 31.8c0 2-1.2 3.7-3 4.5l-14.5 6.4-5.9 15.7a4.9 4.9 0 0 1-9.2-.1l-4.2-12.2-9.8 4.3a4 4 0 0 1-5.2-2.1 4 4 0 0 1 2.1-5.2l9.8-4.3L7 27a4.9 4.9 0 0 1 6-6.1l15.8 5.2 11-11-10.5-3.4a4 4 0 1 1 2.4-7.6l15 4.9a4 4 0 0 1 2.6 5L46 24.5l10 3.3a4.9 4.9 0 0 1 3 4Z" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="brand-name">CityTravels</span>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="about.html">About Us</a></li>
+                <li><a href="contact.html">Contact Us</a></li>
+            </ul>
+
+            <form id="search-form" class="search-wrap" role="search">
+                <input id="search-input" type="text" placeholder="Destination / keyword" aria-label="Search destinations" autocomplete="off" />
+                <span class="search-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="10.8" cy="10.8" r="6.8" stroke="#0f7f84" stroke-width="2"/>
+                        <path d="M16 16L21 21" stroke="#0f7f84" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <button id="search-btn" type="button" class="nav-btn">Search</button>
+                <button id="clear-btn" type="button" class="nav-btn" style="background:rgba(255,255,255,0.12);color:#0a6f74;border:1px solid rgba(15,142,146,0.25);">Clear</button>
+            </form>
+        </div>
+    </nav>
+
+    <section id="home" class="hero">
+        <div class="hero-grid">
+            <aside class="social-rail" aria-label="Social media links">
+                <span class="social-line"></span>
+                <a href="#" class="social-icon" aria-label="Twitter">
+                    <svg width="27" height="27" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M21 6.5c-.6.3-1.2.5-1.9.6.7-.4 1.2-1 1.4-1.8-.7.4-1.4.7-2.2.9a3.4 3.4 0 0 0-5.8 3.1 9.7 9.7 0 0 1-7-3.6 3.4 3.4 0 0 0 1 4.6c-.5 0-.9-.2-1.3-.4 0 1.6 1.1 3 2.7 3.3-.5.1-1 .2-1.5.1.4 1.4 1.7 2.4 3.2 2.4A6.8 6.8 0 0 1 3 18.1a9.7 9.7 0 0 0 5.2 1.5c6.2 0 9.6-5.2 9.6-9.6v-.4c.6-.4 1.1-.9 1.5-1.5Z" fill="white"/>
+                    </svg>
+                </a>
+                <a href="#" class="social-icon" aria-label="Facebook">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M14 8.5h2V5h-2.3C11.7 5 10 6.6 10 8.6V11H8v3h2v5h3v-5h2.4l.4-3H13V8.9c0-.3.2-.4.4-.4H14Z" fill="white"/>
+                    </svg>
+                </a>
+                <a href="#" class="social-icon" aria-label="Instagram">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="4" y="4" width="16" height="16" rx="4" stroke="white" stroke-width="2"/>
+                        <circle cx="12" cy="12" r="3.5" stroke="white" stroke-width="2"/>
+                        <circle cx="17.3" cy="6.7" r="1.1" fill="white"/>
+                    </svg>
+                </a>
+                <a href="#" class="social-icon" aria-label="YouTube">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="3.5" y="6.5" width="17" height="11" rx="3" stroke="white" stroke-width="2"/>
+                        <path d="M10 10.2L14.6 12L10 13.8V10.2Z" fill="white"/>
+                    </svg>
+                </a>
+            </aside>
+
+            <div class="hero-content">
+                <h1 class="hero-title">DREAM.<br>EXPLORE.<br>DISCOVER.</h1>
+                <p class="hero-description">
+                    It encourages exploration of unfamiliar territories, embracing diverse cultures and landscapes, while pursuing the desired destination that captivates the heart and ignites a sense of wonder.
+                </p>
+                <button type="button" class="book-btn">BOOK NOW</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="results-panel" aria-live="polite" aria-label="Search results"></section>
+
+    <script src="travel_recommendation.js"></script>
+</body>
+</html>
